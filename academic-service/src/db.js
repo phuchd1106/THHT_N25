@@ -18,6 +18,9 @@ const pool = mysql.createPool({
   connectTimeout: 3000,
   // Bắt buộc mysql2 diễn giải dữ liệu DATETIME(3) đọc từ MySQL theo chuẩn UTC
   timezone: 'Z',
+  // Demo cục bộ: cho phép mysql2 lấy khóa RSA của MySQL qua loopback.
+  // Kết nối từ xa cần TLS hoặc khóa máy chủ được xác thực riêng.
+  allowPublicKeyRetrieval: (process.env.DB_HOST || '127.0.0.1') === '127.0.0.1',
 });
 
 /**
