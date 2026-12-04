@@ -1,0 +1,14 @@
+{
+  "name": "federation-service",
+  "version": "1.0.0",
+  "description": "Simulated Data Federation API (SV3) - Data Replication vs Data Federation",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1"
+  }
+}

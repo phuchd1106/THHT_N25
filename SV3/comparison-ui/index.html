@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>So sánh Data Replication vs Data Federation</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="eyebrow">Tích hợp hệ thống · Chủ đề 03</div>
+          <h1>So sánh Data Replication vs Data Federation</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="health-strip" id="healthStrip">
+            <span class="pill pill-muted">Đang kiểm tra service...</span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="toggleConfigBtn">
+            Cấu hình URL &amp; Adapter
+          </button>
+        </div>
+      </header>
+
+      <section class="card config-panel hidden" id="configPanel">
+        <div class="panel-header">
+          <h2>Cấu hình Endpoint &amp; Adapter SV2</h2>
+          <span class="hint">Lưu cục bộ trên trình duyệt (localStorage)</span>
+        </div>
+        <div class="config-grid">
+          <label class="field">
+            <span>FEDERATION_API_URL (SV3)</span>
+            <input type="text" id="cfgFederationUrl" />
+          </label>
+          <label class="field">
+            <span>REPLICATION_API_URL (SV2)</span>
+            <input type="text" id="cfgReplicationUrl" />
+          </label>
+          <label class="field">
+            <span>REPLICATION_ENDPOINT_TEMPLATE</span>
+            <input type="text" id="cfgReplicationTemplate" />
+          </label>
+          <label class="field">
+            <span>FINANCE_API_URL (SV1)</span>
+            <input type="text" id="cfgFinanceUrl" />
+          </label>
+        </div>
+        <div class="config-actions">
+          <button type="button" class="btn btn-primary" id="saveConfigBtn">Lưu cấu hình</button>
+          <button type="button" class="btn btn-secondary" id="resetConfigBtn">Khôi phục mặc định</button>
+        </div>
+      </section>
+
+      <section class="card query-panel">
+        <form id="queryForm" class="query-form">
+          <div class="query-inputs">
+            <label class="field field-student">
+              <span>Mã sinh viên</span>
+              <input
+                type="text"
+                id="studentIdInput"
+                value="SV230002"
+                placeholder="VD: SV230002"
+                autocomplete="off"
+                required
+              />
+            </label>
+            <label class="field field-semester">
+              <span>Học kỳ</span>
+              <select id="semesterSelect">
+                <option value="2026-1" selected>2026-1 (Mặc định)</option>
+                <option value="2025-2">2025-2</option>
+              </select>
+            </label>
+            <div class="query-submit">
+              <button type="submit" class="btn btn-primary btn-lg" id="queryBtn">
+                Truy vấn so sánh
+              </button>
+            </div>
+          </div>
+
+          <div class="quick-chips">
+            <span class="chips-label">Gợi ý dữ liệu mẫu SV1:</span>
+            <button type="button" class="chip active" data-student="SV230002" data-semester="2026-1">
+              SV230002 · Demo chính (PARTIAL)
+            </button>
+            <button type="button" class="chip" data-student="SV230001" data-semester="2026-1">
+              SV230001 · PAID (2026-1)
+            </button>
+            <button type="button" class="chip" data-student="SV230001" data-semester="2025-2">
+              SV230001 · Kỳ 2025-2
+            </button>
+            <button type="button" class="chip" data-student="SV230003" data-semester="2026-1">
+              SV230003 · UNPAID
+            </button>
+            <button type="button" class="chip" data-student="SV230019" data-semester="2026-1">
+              SV230019 · SUSPENDED
+            </button>
+            <button type="button" class="chip" data-student="SV230020" data-semester="2026-1">
+              SV230020 · GRADUATED (Thiếu phí)
+            </button>
+            <button type="button" class="chip chip-warn" data-student="SV999999" data-semester="2026-1">
+              SV999999 · Không tồn tại (404)
+            </button>
+          </div>
+        </form>
+
+        <div class="replication-bar">
+          <div class="mode-switch">
+            <span class="mode-label">Nguồn dữ liệu cột Replication (SV2):</span>
+            <div class="segmented" role="group">
+              <button type="button" class="seg-btn active" id="modeMockBtn">
+                Mô phỏng (Mock Snapshot)
+              </button>
+              <button type="button" class="seg-btn" id="modeLiveBtn">
+                API thật (SV2 · :3003)
+              </button>
+            </div>
+          </div>
+
+          <div class="mock-controls" id="mockControls">
+            <span class="mock-meta" id="mockMetaText">Snapshot: --</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="mockSyncBtn">
+              Đồng bộ Replication ngay (Sync)
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="mockResetBtn">
+              Reset Snapshot gốc
+            </button>
+          </div>
+
+          <div class="mock-controls hidden" id="liveControls">
+            <span class="mock-meta" id="liveMetaText">SV2 Metrics: --</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="liveFullSyncBtn">
+              Full Sync SV2
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="liveIncSyncBtn">
+              Incremental Sync SV2
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="insightBanner" class="insight-banner hidden"></section>
+
+      <main class="comparison-grid">
+        <article class="card strategy-col" id="replicationCol">
+          <div class="col-header col-header-rep">
+            <div>
+              <span class="strategy-tag tag-rep" id="repModeTag">DATA REPLICATION · MOCK</span>
+              <h2>Phương án 1: Data Replication (SV2)</h2>
+            </div>
+            <span class="http-badge" id="repHttpBadge">--</span>
+          </div>
+          <div class="col-body" id="replicationBody">
+            <div class="empty-state">Nhấn <strong>Truy vấn so sánh</strong> để xem dữ liệu đối chiếu.</div>
+          </div>
+        </article>
+
+        <article class="card strategy-col" id="federationCol">
+          <div class="col-header col-header-fed">
+            <div>
+              <span class="strategy-tag tag-fed">DATA FEDERATION · LIVE NO-CACHE</span>
+              <h2>Phương án 2: Data Federation (SV3)</h2>
+            </div>
+            <span class="http-badge" id="fedHttpBadge">--</span>
+          </div>
+          <div class="col-body" id="federationBody">
+            <div class="empty-state">Nhấn <strong>Truy vấn so sánh</strong> để xem dữ liệu đối chiếu.</div>
+          </div>
+        </article>
+      </main>
+
+      <section class="card demo-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Bảng hỗ trợ Demo: Cập nhật học phí tại nguồn Finance (SV1)</h2>
+            <p class="hint">
+              Gọi trực tiếp <code>PATCH /api/finance/students/:student_id/tuition</code> để kiểm chứng
+              Federation nhận dữ liệu mới ngay lập tức (độ trễ = 0) so với bản sao Replication.
+            </p>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="autoRequeryCheck" checked />
+            <span>Tự động truy vấn so sánh lại sau PATCH</span>
+          </label>
+        </div>
+
+        <div class="demo-controls">
+          <div class="demo-presets">
+            <button type="button" class="btn btn-accent" id="presetIt01Btn">
+              Demo IT-01: Sửa SV230002 -&gt; 18.000.000 ₫
+            </button>
+            <button type="button" class="btn btn-secondary" id="presetRestoreBtn">
+              Khôi phục SV230002 -&gt; 15.000.000 ₫
+            </button>
+          </div>
+
+          <form id="patchForm" class="patch-form">
+            <label class="field field-compact">
+              <span>Mã SV</span>
+              <input type="text" id="patchStudentId" value="SV230002" required />
+            </label>
+            <label class="field field-compact">
+              <span>Học kỳ</span>
+              <select id="patchSemester">
+                <option value="2026-1" selected>2026-1</option>
+                <option value="2025-2">2025-2</option>
+              </select>
+            </label>
+            <label class="field field-compact">
+              <span>total_amount (VND)</span>
+              <input type="number" id="patchTotalAmount" value="18000000" min="1" step="100000" />
+            </label>
+            <label class="field field-compact">
+              <span>paid_amount (VND, tùy chọn)</span>
+              <input type="number" id="patchPaidAmount" placeholder="Giữ nguyên" min="0" step="100000" />
+            </label>
+            <button type="submit" class="btn btn-primary" id="patchSubmitBtn">
+              Gửi PATCH Finance
+            </button>
+          </form>
+        </div>
+
+        <div id="patchResult" class="patch-result hidden"></div>
+      </section>
+    </div>
+
+    <script src="/config.js"></script>
+    <script src="/adapter.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
