@@ -431,6 +431,55 @@ async function run() {
     }
   });
 
+  await runCase('T5-MISMATCH-GUARD', 'Validation', 'Chặn ghép dữ liệu khi Finance trả sai mã SV hoặc sai học kỳ', async () => {
+    const mismatchedFinance = await startMockServer((req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          success: true,
+          data: {
+            student_id: 'SV230001',
+            semester_code: '2025-2',
+            total_amount: 13000000,
+            paid_amount: 13000000,
+            remaining_amount: 0,
+            payment_status: 'PAID',
+            currency: 'VND',
+            updated_at: '2026-06-15T01:00:00.000Z',
+          },
+        })
+      );
+    });
+
+    const fedServer = await startAppServer(
+      createApp({
+        academicApiUrl: ACADEMIC_URL,
+        financeApiUrl: mismatchedFinance.url,
+        sourceTimeoutMs: 800,
+      })
+    );
+
+    try {
+      const res = await requestJson(`${fedServer.url}/api/federation/students/SV230002?semester=2026-1`);
+      assert.equal(res.status, 200);
+      assert.equal(res.body.student.student_id, 'SV230002');
+      assert.equal(res.body.tuition, null);
+      assert.equal(res.body.is_partial, true);
+      assert.equal(res.body.source_status.finance, 'DOWN');
+      assert.ok(res.body.errors.some((msg) => msg.includes('không khớp mã sinh viên')));
+
+      return {
+        httpStatus: res.status,
+        responseTimeMs: res.body.response_time_ms,
+        notes: 'Academic thật (SV230002) + Finance giả lập trả nhầm SV230001/2025-2; Federation từ chối ghép.',
+        evidence: res.body,
+      };
+    } finally {
+      await fedServer.close();
+      await mismatchedFinance.close();
+    }
+  });
+
   const passed = results.filter((r) => r.passed).length;
   const failed = results.length - passed;
 

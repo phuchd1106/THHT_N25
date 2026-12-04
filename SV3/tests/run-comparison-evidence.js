@@ -101,9 +101,17 @@ async function main() {
     steps.ui_proxy_sv2 = await req(
       `${UI_URL}/api/proxy/replication?target=${encodeURIComponent(`${REPLICATION_URL}/api/replication/students/SV230002/tuition?semester=2026-1`)}`
     );
-    check('Comparison UI Proxy gọi SV2 không bị lỗi CORS', () => {
+    const blockedFinanceProxy = await req(
+      `${UI_URL}/api/proxy/replication?target=${encodeURIComponent(`${FINANCE_URL}/api/finance/tuitions`)}`
+    );
+    const blockedArbitraryPath = await req(
+      `${UI_URL}/api/proxy/replication?target=${encodeURIComponent(`${REPLICATION_URL}/api/other`)}`
+    );
+    check('Comparison UI Proxy chỉ cho phép đúng API của SV2 và chặn cổng/route khác', () => {
       assert.equal(steps.ui_proxy_sv2.status, 200);
       assert.equal(steps.ui_proxy_sv2.body.data.method, 'replication');
+      assert.equal(blockedFinanceProxy.status, 403);
+      assert.equal(blockedArbitraryPath.status, 403);
     });
 
     steps.patch_it01 = await req(`${FINANCE_URL}/api/finance/students/SV230002/tuition?semester=2026-1`, {

@@ -3,6 +3,7 @@ const path = require('path');
 const { createRequire } = require('module');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
+const MISSING_SCHEMA_CODES = new Set(['ER_BAD_DB_ERROR', 'ER_NO_SUCH_TABLE']);
 
 function loadMysql2() {
   const candidates = [
@@ -20,6 +21,43 @@ function loadMysql2() {
   }
 
   throw new Error('Không tìm thấy thư viện mysql2. Hãy chạy npm install trong academic-service hoặc finance-service.');
+}
+
+function readEnvFile(envPath) {
+  if (!fs.existsSync(envPath)) return {};
+  const result = {};
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eqIndex = line.indexOf('=');
+    if (eqIndex <= 0) continue;
+    const key = line.slice(0, eqIndex).trim();
+    const val = line.slice(eqIndex + 1).trim();
+    result[key] = val;
+  }
+  return result;
+}
+
+function getSourceDbConfig() {
+  const academicEnv = readEnvFile(path.join(ROOT_DIR, 'academic-service', '.env'));
+  const financeEnv = readEnvFile(path.join(ROOT_DIR, 'finance-service', '.env'));
+  return {
+    academic: {
+      host: process.env.DB_HOST || academicEnv.DB_HOST || '127.0.0.1',
+      port: Number(process.env.DB_PORT || academicEnv.DB_PORT) || 3306,
+      user: process.env.ACADEMIC_DB_USER || academicEnv.DB_USER || 'academic_user',
+      password: process.env.ACADEMIC_DB_PASSWORD ?? academicEnv.DB_PASSWORD ?? 'academic_pass_123',
+      database: academicEnv.DB_NAME || 'academic_db',
+    },
+    finance: {
+      host: process.env.DB_HOST || financeEnv.DB_HOST || '127.0.0.1',
+      port: Number(process.env.DB_PORT || financeEnv.DB_PORT) || 3306,
+      user: process.env.FINANCE_DB_USER || financeEnv.DB_USER || 'finance_user',
+      password: process.env.FINANCE_DB_PASSWORD ?? financeEnv.DB_PASSWORD ?? 'finance_pass_123',
+      database: financeEnv.DB_NAME || 'finance_db',
+    },
+  };
 }
 
 function findReportingSqlPath() {
@@ -40,9 +78,10 @@ function adaptSqlForMariaDb(sql) {
 }
 
 async function createRootConnection(mysql) {
+  const dbCfg = getSourceDbConfig();
   return mysql.createConnection({
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT) || 3306,
+    host: process.env.DB_HOST || dbCfg.academic.host,
+    port: Number(process.env.DB_PORT) || dbCfg.academic.port,
     user: process.env.DB_ROOT_USER || 'root',
     password: process.env.DB_ROOT_PASSWORD ?? '',
     multipleStatements: true,
@@ -58,30 +97,22 @@ async function runSqlFile(conn, filePath, isMariaDb) {
 }
 
 async function checkDatabases(mysql) {
-  const host = process.env.DB_HOST || '127.0.0.1';
-  const port = Number(process.env.DB_PORT) || 3306;
-
+  const cfg = getSourceDbConfig();
   let academicConn;
   let financeConn;
 
   try {
     academicConn = await mysql.createConnection({
-      host,
-      port,
-      user: process.env.ACADEMIC_DB_USER || 'academic_user',
-      password: process.env.ACADEMIC_DB_PASSWORD || 'academic_pass_123',
-      database: 'academic_db',
+      ...cfg.academic,
+      connectTimeout: 3000,
       timezone: 'Z',
     });
     const [studentsCount] = await academicConn.query('SELECT COUNT(*) AS cnt FROM students');
     const [facultiesCount] = await academicConn.query('SELECT COUNT(*) AS cnt FROM faculties');
 
     financeConn = await mysql.createConnection({
-      host,
-      port,
-      user: process.env.FINANCE_DB_USER || 'finance_user',
-      password: process.env.FINANCE_DB_PASSWORD || 'finance_pass_123',
-      database: 'finance_db',
+      ...cfg.finance,
+      connectTimeout: 3000,
       timezone: 'Z',
     });
     const [tuitionCount] = await financeConn.query('SELECT COUNT(*) AS cnt FROM tuition_fees');
@@ -93,9 +124,12 @@ async function checkDatabases(mysql) {
       tuitions: Number(tuitionCount[0].cnt),
     };
   } catch (err) {
+    const code = err.code || 'DB_CONNECTION_ERROR';
     return {
       ready: false,
-      reason: err.code || err.message,
+      missingSchema: MISSING_SCHEMA_CODES.has(code),
+      code,
+      reason: `${code}: ${err.message}`,
     };
   } finally {
     if (academicConn) await academicConn.end().catch(() => {});
@@ -103,24 +137,31 @@ async function checkDatabases(mysql) {
   }
 }
 
-async function checkReportingDatabase(mysql) {
-  const host = process.env.DB_HOST || '127.0.0.1';
-  const port = Number(process.env.DB_PORT) || 3306;
+async function checkReportingDatabase(mysql, sv2Dir) {
+  const sv2Env = sv2Dir ? readEnvFile(path.join(sv2Dir, '.env')) : {};
+  const cfg = getSourceDbConfig();
   let reportingConn;
 
   try {
     reportingConn = await mysql.createConnection({
-      host,
-      port,
-      user: process.env.REPORTING_DB_USER || 'reporting_user',
-      password: process.env.REPORTING_DB_PASSWORD || 'reporting_pass_123',
-      database: 'reporting_db',
+      host: process.env.DB_HOST || sv2Env.DB_HOST || cfg.academic.host,
+      port: Number(process.env.DB_PORT || sv2Env.DB_PORT || cfg.academic.port) || 3306,
+      user: process.env.REPORTING_DB_USER || sv2Env.DB_USER || 'reporting_user',
+      password: process.env.REPORTING_DB_PASSWORD ?? sv2Env.DB_PASSWORD ?? 'reporting_pass_123',
+      database: sv2Env.DB_NAME || 'reporting_db',
+      connectTimeout: 3000,
       timezone: 'Z',
     });
     const [rows] = await reportingConn.query('SELECT COUNT(*) AS cnt FROM tuition_replica');
     return { ready: true, replicas: Number(rows[0].cnt) };
   } catch (err) {
-    return { ready: false, reason: err.code || err.message };
+    const code = err.code || 'DB_CONNECTION_ERROR';
+    return {
+      ready: false,
+      missingSchema: MISSING_SCHEMA_CODES.has(code),
+      code,
+      reason: `${code}: ${err.message}`,
+    };
   } finally {
     if (reportingConn) await reportingConn.end().catch(() => {});
   }
@@ -136,8 +177,8 @@ async function initReportingDatabase(conn, isMariaDb) {
   const reportingPass = process.env.REPORTING_DB_PASSWORD || 'reporting_pass_123';
   await conn.query("CREATE USER IF NOT EXISTS 'reporting_user'@'localhost' IDENTIFIED BY ?;", [reportingPass]);
   await conn.query("CREATE USER IF NOT EXISTS 'reporting_user'@'127.0.0.1' IDENTIFIED BY ?;", [reportingPass]);
-  await conn.query('GRANT SELECT, INSERT, UPDATE, DELETE ON reporting_db.* TO \'reporting_user\'@\'localhost\';');
-  await conn.query('GRANT SELECT, INSERT, UPDATE, DELETE ON reporting_db.* TO \'reporting_user\'@\'127.0.0.1\';');
+  await conn.query("GRANT SELECT, INSERT, UPDATE, DELETE ON reporting_db.* TO 'reporting_user'@'localhost';");
+  await conn.query("GRANT SELECT, INSERT, UPDATE, DELETE ON reporting_db.* TO 'reporting_user'@'127.0.0.1';");
   await conn.query('FLUSH PRIVILEGES;');
   return { skipped: false, sqlPath };
 }
@@ -226,6 +267,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  getSourceDbConfig,
   checkDatabases,
   checkReportingDatabase,
   findReportingSqlPath,

@@ -1,22 +1,22 @@
 {
-  "executed_at": "2026-12-04T12:03:39.880Z",
+  "executed_at": "2026-12-04T17:35:10.888Z",
   "targets": {
     "federation_url": "http://localhost:3004",
     "academic_url": "http://localhost:3001",
     "finance_url": "http://localhost:3002"
   },
-  "total": 11,
-  "passed": 11,
+  "total": 12,
+  "passed": 12,
   "failed": 0,
   "cases": [
     {
       "id": "T0",
       "category": "Health",
       "name": "Kiểm tra /health của Academic, Finance, Federation",
-      "timestamp": "2026-12-04T12:03:38.643Z",
+      "timestamp": "2026-12-04T17:35:09.651Z",
       "passed": true,
       "http_status": 200,
-      "response_time_ms": 14,
+      "response_time_ms": 16,
       "notes": "Cả 3 service đang UP, Federation không dùng cache hay bản sao.",
       "evidence": {
         "success": true,
@@ -31,7 +31,7 @@
             "academic": "UP",
             "finance": "UP"
           },
-          "timestamp": "2026-12-04T12:03:38.681Z"
+          "timestamp": "2026-12-04T17:35:09.690Z"
         }
       }
     },
@@ -39,10 +39,10 @@
       "id": "T1-A",
       "category": "Normal",
       "name": "Hai nguồn bình thường — SV230002 (kỳ 2026-1)",
-      "timestamp": "2026-12-04T12:03:38.688Z",
+      "timestamp": "2026-12-04T17:35:09.696Z",
       "passed": true,
       "http_status": 200,
-      "response_time_ms": 3,
+      "response_time_ms": 2,
       "notes": "",
       "evidence": {
         "strategy": "FEDERATION",
@@ -74,15 +74,15 @@
           "source_updated_at": "2026-11-30T01:00:00.000Z"
         },
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:38.690Z",
+        "queried_at": "2026-12-04T17:35:09.698Z",
         "last_synced_at": null,
-        "response_time_ms": 3,
+        "response_time_ms": 2,
         "source_status": {
           "academic": "UP",
           "finance": "UP"
         },
         "source_latency_ms": {
-          "academic": 3,
+          "academic": 2,
           "finance": 2
         },
         "is_partial": false,
@@ -94,10 +94,10 @@
       "id": "T1-B",
       "category": "Normal",
       "name": "Hai nguồn bình thường — SV230001 (kỳ 2025-2)",
-      "timestamp": "2026-12-04T12:03:38.695Z",
+      "timestamp": "2026-12-04T17:35:09.701Z",
       "passed": true,
       "http_status": 200,
-      "response_time_ms": 3,
+      "response_time_ms": 2,
       "notes": "",
       "evidence": {
         "strategy": "FEDERATION",
@@ -129,16 +129,16 @@
           "source_updated_at": "2026-06-15T01:00:00.000Z"
         },
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:38.695Z",
+        "queried_at": "2026-12-04T17:35:09.702Z",
         "last_synced_at": null,
-        "response_time_ms": 3,
+        "response_time_ms": 2,
         "source_status": {
           "academic": "UP",
           "finance": "UP"
         },
         "source_latency_ms": {
-          "academic": 2,
-          "finance": 2
+          "academic": 1,
+          "finance": 1
         },
         "is_partial": false,
         "warnings": [],
@@ -149,10 +149,10 @@
       "id": "T2-A",
       "category": "Missing/Invalid",
       "name": "Mã SV không tồn tại ở Academic (SV999999 -> HTTP 404)",
-      "timestamp": "2026-12-04T12:03:38.699Z",
+      "timestamp": "2026-12-04T17:35:09.705Z",
       "passed": true,
       "http_status": 404,
-      "response_time_ms": 3,
+      "response_time_ms": 2,
       "notes": "",
       "evidence": {
         "strategy": "FEDERATION",
@@ -161,16 +161,16 @@
         "student": null,
         "tuition": null,
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:38.700Z",
+        "queried_at": "2026-12-04T17:35:09.706Z",
         "last_synced_at": null,
-        "response_time_ms": 3,
+        "response_time_ms": 2,
         "source_status": {
           "academic": "NOT_FOUND",
           "finance": "NOT_FOUND"
         },
         "source_latency_ms": {
           "academic": 2,
-          "finance": 2
+          "finance": 1
         },
         "is_partial": false,
         "warnings": [],
@@ -183,7 +183,7 @@
       "id": "T2-B",
       "category": "Missing/Invalid",
       "name": "Mã SV sai định dạng (sv230002 -> HTTP 400)",
-      "timestamp": "2026-12-04T12:03:38.704Z",
+      "timestamp": "2026-12-04T17:35:09.709Z",
       "passed": true,
       "http_status": 400,
       "response_time_ms": 0,
@@ -195,7 +195,7 @@
         "student": null,
         "tuition": null,
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:38.704Z",
+        "queried_at": "2026-12-04T17:35:09.709Z",
         "last_synced_at": null,
         "response_time_ms": 0,
         "source_status": {
@@ -217,10 +217,10 @@
       "id": "T2-C",
       "category": "Missing/Invalid",
       "name": "Có SV ở Academic nhưng thiếu khoản phí ở Finance (SV230020)",
-      "timestamp": "2026-12-04T12:03:38.706Z",
+      "timestamp": "2026-12-04T17:35:09.710Z",
       "passed": true,
       "http_status": 200,
-      "response_time_ms": 3,
+      "response_time_ms": 2,
       "notes": "",
       "evidence": {
         "strategy": "FEDERATION",
@@ -242,16 +242,16 @@
         },
         "tuition": null,
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:38.706Z",
+        "queried_at": "2026-12-04T17:35:09.710Z",
         "last_synced_at": null,
-        "response_time_ms": 3,
+        "response_time_ms": 2,
         "source_status": {
           "academic": "UP",
           "finance": "NOT_FOUND"
         },
         "source_latency_ms": {
-          "academic": 2,
-          "finance": 2
+          "academic": 1,
+          "finance": 1
         },
         "is_partial": false,
         "warnings": [
@@ -264,11 +264,11 @@
       "id": "T3",
       "category": "Freshness (0-Lag)",
       "name": "PATCH Finance SV230002 lên 18.000.000 và truy vấn lại Federation ngay lập tức",
-      "timestamp": "2026-12-04T12:03:38.710Z",
+      "timestamp": "2026-12-04T17:35:09.713Z",
       "passed": true,
       "http_status": 200,
       "response_time_ms": 2,
-      "notes": "source_updated_at khớp ngay với PATCH (2026-12-04T12:03:38.722Z), sau đó đã khôi phục 15.000.000 VND.",
+      "notes": "source_updated_at khớp ngay với PATCH (2026-12-04T17:35:09.720Z), sau đó đã khôi phục 15.000.000 VND.",
       "evidence": {
         "patch_response": {
           "student_id": "SV230002",
@@ -278,7 +278,7 @@
           "remaining_amount": 10500000,
           "payment_status": "PARTIAL",
           "currency": "VND",
-          "updated_at": "2026-12-04T12:03:38.722Z"
+          "updated_at": "2026-12-04T17:35:09.720Z"
         },
         "federation_immediately_after_patch": {
           "strategy": "FEDERATION",
@@ -306,11 +306,11 @@
             "remaining_amount": 10500000,
             "payment_status": "PARTIAL",
             "currency": "VND",
-            "updated_at": "2026-12-04T12:03:38.722Z",
-            "source_updated_at": "2026-12-04T12:03:38.722Z"
+            "updated_at": "2026-12-04T17:35:09.720Z",
+            "source_updated_at": "2026-12-04T17:35:09.720Z"
           },
           "fee_source": "Finance API (Truy vấn trực tiếp)",
-          "queried_at": "2026-12-04T12:03:38.726Z",
+          "queried_at": "2026-12-04T17:35:09.722Z",
           "last_synced_at": null,
           "response_time_ms": 2,
           "source_status": {
@@ -318,8 +318,8 @@
             "finance": "UP"
           },
           "source_latency_ms": {
-            "academic": 2,
-            "finance": 2
+            "academic": 1,
+            "finance": 1
           },
           "is_partial": false,
           "warnings": [],
@@ -331,7 +331,7 @@
       "id": "T4-LIVE",
       "category": "Outage & Recovery",
       "name": "Gián đoạn Finance DB thật (503) -> is_partial=true -> Khôi phục bình thường",
-      "timestamp": "2026-12-04T12:03:38.735Z",
+      "timestamp": "2026-12-04T17:35:09.728Z",
       "passed": true,
       "http_status": 200,
       "response_time_ms": 2,
@@ -339,7 +339,7 @@
       "evidence": {
         "finance_health_during_outage": {
           "status": 503,
-          "elapsedMs": 4,
+          "elapsedMs": 3,
           "body": {
             "success": false,
             "error": {
@@ -368,7 +368,7 @@
           },
           "tuition": null,
           "fee_source": "Finance API (Truy vấn trực tiếp)",
-          "queried_at": "2026-12-04T12:03:38.874Z",
+          "queried_at": "2026-12-04T17:35:09.858Z",
           "last_synced_at": null,
           "response_time_ms": 2,
           "source_status": {
@@ -417,7 +417,7 @@
             "source_updated_at": "2026-11-30T01:00:00.000Z"
           },
           "fee_source": "Finance API (Truy vấn trực tiếp)",
-          "queried_at": "2026-12-04T12:03:39.030Z",
+          "queried_at": "2026-12-04T17:35:10.006Z",
           "last_synced_at": null,
           "response_time_ms": 2,
           "source_status": {
@@ -425,8 +425,8 @@
             "finance": "UP"
           },
           "source_latency_ms": {
-            "academic": 2,
-            "finance": 2
+            "academic": 1,
+            "finance": 1
           },
           "is_partial": false,
           "warnings": [],
@@ -438,7 +438,7 @@
       "id": "T4-FINANCE-STOPPED",
       "category": "Outage (Simulated)",
       "name": "Finance tắt tiến trình (ECONNREFUSED) -> HTTP 200, is_partial=true, vẫn giữ thông tin SV",
-      "timestamp": "2026-12-04T12:03:39.130Z",
+      "timestamp": "2026-12-04T17:35:10.145Z",
       "passed": true,
       "http_status": 200,
       "response_time_ms": 3,
@@ -463,7 +463,7 @@
         },
         "tuition": null,
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:39.138Z",
+        "queried_at": "2026-12-04T17:35:10.153Z",
         "last_synced_at": null,
         "response_time_ms": 3,
         "source_status": {
@@ -472,7 +472,7 @@
         },
         "source_latency_ms": {
           "academic": 3,
-          "finance": 1
+          "finance": 2
         },
         "is_partial": true,
         "warnings": [
@@ -487,10 +487,10 @@
       "id": "T4-TIMEOUT",
       "category": "Outage (Simulated)",
       "name": "Finance vượt ngưỡng timeout (2500ms) -> HTTP 200, is_partial=true, finance=TIMEOUT",
-      "timestamp": "2026-12-04T12:03:39.145Z",
+      "timestamp": "2026-12-04T17:35:10.159Z",
       "passed": true,
       "http_status": 200,
-      "response_time_ms": 718,
+      "response_time_ms": 707,
       "notes": "Academic thật (3001) + Finance giả lập treo; Federation ngắt sau 700ms và trả kết quả không đầy đủ.",
       "evidence": {
         "strategy": "FEDERATION",
@@ -512,16 +512,16 @@
         },
         "tuition": null,
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:39.149Z",
+        "queried_at": "2026-12-04T17:35:10.164Z",
         "last_synced_at": null,
-        "response_time_ms": 718,
+        "response_time_ms": 707,
         "source_status": {
           "academic": "UP",
           "finance": "TIMEOUT"
         },
         "source_latency_ms": {
           "academic": 2,
-          "finance": 718
+          "finance": 707
         },
         "is_partial": true,
         "warnings": [
@@ -536,7 +536,7 @@
       "id": "T4-ACADEMIC-DOWN",
       "category": "Outage (Simulated)",
       "name": "Academic không phản hồi / DOWN -> HTTP 503, thông báo rõ Academic không khả dụng",
-      "timestamp": "2026-12-04T12:03:39.872Z",
+      "timestamp": "2026-12-04T17:35:10.874Z",
       "passed": true,
       "http_status": 503,
       "response_time_ms": 2,
@@ -548,7 +548,7 @@
         "student": null,
         "tuition": null,
         "fee_source": "Finance API (Truy vấn trực tiếp)",
-        "queried_at": "2026-12-04T12:03:39.876Z",
+        "queried_at": "2026-12-04T17:35:10.878Z",
         "last_synced_at": null,
         "response_time_ms": 2,
         "source_status": {
@@ -563,6 +563,55 @@
         "warnings": [],
         "errors": [
           "Không thể lấy hồ sơ sinh viên do Academic API không khả dụng."
+        ]
+      }
+    },
+    {
+      "id": "T5-MISMATCH-GUARD",
+      "category": "Validation",
+      "name": "Chặn ghép dữ liệu khi Finance trả sai mã SV hoặc sai học kỳ",
+      "timestamp": "2026-12-04T17:35:10.881Z",
+      "passed": true,
+      "http_status": 200,
+      "response_time_ms": 2,
+      "notes": "Academic thật (SV230002) + Finance giả lập trả nhầm SV230001/2025-2; Federation từ chối ghép.",
+      "evidence": {
+        "strategy": "FEDERATION",
+        "student_id": "SV230002",
+        "semester_code": "2026-1",
+        "student": {
+          "student_id": "SV230002",
+          "full_name": "Trần Thị Bình",
+          "date_of_birth": "2005-03-22",
+          "gender": "F",
+          "email": "sv230002@demo.edu.vn",
+          "faculty_id": 1,
+          "faculty_code": "HTTT",
+          "faculty_name": "Khoa Hệ thống thông tin",
+          "class_name": "HTTT-K68A",
+          "enrollment_year": 2023,
+          "academic_status": "STUDYING",
+          "updated_at": "2026-11-30T01:00:00.000Z"
+        },
+        "tuition": null,
+        "fee_source": "Finance API (Truy vấn trực tiếp)",
+        "queried_at": "2026-12-04T17:35:10.885Z",
+        "last_synced_at": null,
+        "response_time_ms": 2,
+        "source_status": {
+          "academic": "UP",
+          "finance": "DOWN"
+        },
+        "source_latency_ms": {
+          "academic": 2,
+          "finance": 2
+        },
+        "is_partial": true,
+        "warnings": [
+          "Chỉ hiển thị thông tin sinh viên từ Academic API; bỏ qua dữ liệu học phí không khớp từ Finance API."
+        ],
+        "errors": [
+          "Dữ liệu học phí trả về từ Finance API không khớp mã sinh viên SV230002 hoặc học kỳ 2026-1."
         ]
       }
     }

@@ -12,6 +12,34 @@ function isValidSemester(semester) {
   return typeof semester === 'string' && SEMESTER_REGEX.test(semester);
 }
 
+function isValidAcademicStudent(data, expectedStudentId) {
+  return Boolean(
+    data &&
+      typeof data === 'object' &&
+      !Array.isArray(data) &&
+      data.student_id === expectedStudentId &&
+      typeof data.full_name === 'string' &&
+      data.full_name.length > 0 &&
+      typeof data.class_name === 'string' &&
+      data.class_name.length > 0
+  );
+}
+
+function isValidFinanceTuition(data, expectedStudentId, expectedSemester) {
+  return Boolean(
+    data &&
+      typeof data === 'object' &&
+      !Array.isArray(data) &&
+      data.student_id === expectedStudentId &&
+      data.semester_code === expectedSemester &&
+      Number.isSafeInteger(data.total_amount) &&
+      data.total_amount > 0 &&
+      Number.isSafeInteger(data.paid_amount) &&
+      data.paid_amount >= 0 &&
+      data.paid_amount <= data.total_amount
+  );
+}
+
 function mapTuition(financeData) {
   if (!financeData) return null;
   return {
@@ -73,9 +101,47 @@ function formatFinanceFailure(status, timeoutMs) {
 }
 
 async function queryFederatedStudent(config, studentId, semester) {
-  const startedAt = performance.now();
   const queriedAt = new Date().toISOString();
 
+  if (!isValidStudentId(studentId)) {
+    return {
+      httpStatus: 400,
+      body: createBasePayload({
+        studentId: String(studentId || ''),
+        semester: typeof semester === 'string' ? semester : config.defaultSemester,
+        queriedAt,
+        responseTimeMs: 0,
+        student: null,
+        tuition: null,
+        sourceStatus: { academic: 'SKIPPED', finance: 'SKIPPED' },
+        sourceLatencyMs: { academic: null, finance: null },
+        isPartial: false,
+        warnings: [],
+        errors: ['Mã sinh viên không hợp lệ. Định dạng bắt buộc: SV kèm 6 chữ số (ví dụ: SV230002).'],
+      }),
+    };
+  }
+
+  if (!isValidSemester(semester)) {
+    return {
+      httpStatus: 400,
+      body: createBasePayload({
+        studentId,
+        semester: String(semester || ''),
+        queriedAt,
+        responseTimeMs: 0,
+        student: null,
+        tuition: null,
+        sourceStatus: { academic: 'SKIPPED', finance: 'SKIPPED' },
+        sourceLatencyMs: { academic: null, finance: null },
+        isPartial: false,
+        warnings: [],
+        errors: ['Tham số semester phải đúng định dạng YYYY-[1-3] (ví dụ: 2026-1).'],
+      }),
+    };
+  }
+
+  const startedAt = performance.now();
   const [academicResult, financeResult] = await Promise.all([
     fetchStudentFromAcademic(config, studentId),
     fetchTuitionFromFinance(config, studentId, semester),
@@ -139,9 +205,51 @@ async function queryFederatedStudent(config, studentId, semester) {
     };
   }
 
+  if (!isValidAcademicStudent(academicResult.data, studentId)) {
+    return {
+      httpStatus: 502,
+      body: createBasePayload({
+        studentId,
+        semester,
+        queriedAt,
+        responseTimeMs,
+        student: null,
+        tuition: null,
+        sourceStatus: { ...sourceStatus, academic: 'DOWN' },
+        sourceLatencyMs,
+        isPartial: false,
+        warnings: [],
+        errors: ['Dữ liệu hồ sơ từ Academic API không hợp lệ hoặc không khớp mã sinh viên yêu cầu.'],
+      }),
+    };
+  }
+
   const student = academicResult.data;
 
   if (financeResult.status === 'UP') {
+    if (!isValidFinanceTuition(financeResult.data, studentId, semester)) {
+      return {
+        httpStatus: 200,
+        body: createBasePayload({
+          studentId,
+          semester,
+          queriedAt,
+          responseTimeMs,
+          student,
+          tuition: null,
+          sourceStatus: { ...sourceStatus, finance: 'DOWN' },
+          sourceLatencyMs,
+          isPartial: true,
+          warnings: [
+            'Chỉ hiển thị thông tin sinh viên từ Academic API; bỏ qua dữ liệu học phí không khớp từ Finance API.',
+          ],
+          errors: [
+            `Dữ liệu học phí trả về từ Finance API không khớp mã sinh viên ${studentId} hoặc học kỳ ${semester}.`,
+          ],
+        }),
+      };
+    }
+
     return {
       httpStatus: 200,
       body: createBasePayload({
@@ -204,6 +312,8 @@ async function queryFederatedStudent(config, studentId, semester) {
 module.exports = {
   isValidStudentId,
   isValidSemester,
+  isValidAcademicStudent,
+  isValidFinanceTuition,
   queryFederatedStudent,
   createBasePayload,
 };

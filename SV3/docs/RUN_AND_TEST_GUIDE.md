@@ -25,10 +25,9 @@ node SV3/scripts/start-all.js
 ```
 
 Script `SV3/scripts/start-all.js` sẽ tự động thực hiện tuần tự:
-1. Kiểm tra port `3306`; nếu chưa mở và máy có XAMPP tại `C:\xampp\mysql\bin\mysqld.exe`, tự động khởi động MariaDB/MySQL.
-2. Kiểm tra `.env` và `node_modules` cho `academic-service`, `finance-service`, `SV3/federation-service` (tự sao chép `.env.example` và cài đặt gói nếu thiếu).
-3. Kiểm tra `academic_db` và `finance_db`; nếu chưa có dữ liệu sẽ tự chạy `SV3/scripts/init-db.js --init` để nạp các file SQL của SV1 (tự động xử lý tương thích cú pháp nếu máy chạy XAMPP MariaDB mà không làm thay đổi file SQL gốc của SV1).
-4. Khởi động 4 dịch vụ của SV1 + SV3 (và tự động phát hiện, khởi động luôn **Replication API của SV2** trên port `3003` + nạp `reporting_db` + chạy Full Sync lần đầu nếu tìm thấy thư mục `integration-service/`):
+1. Kiểm tra `.env` và `node_modules` cho `academic-service`, `finance-service`, `SV3/federation-service` (tự sao chép `.env.example` và cài đặt gói nếu thiếu).
+2. Kiểm tra kết nối MySQL theo `.env` của SV1 (chỉ tự bật XAMPP khi cấu hình dùng `localhost/127.0.0.1:3306`); nếu lỗi kết nối, sai mật khẩu hoặc thiếu quyền trên `academic_db`/`finance_db`, script sẽ **dừng ngay và báo lỗi** chứ không tự chạy lại script nạp DB để tránh ghi đè dữ liệu hiện có. (Nếu là máy mới chưa khởi tạo schema, chạy thủ công `node SV3/scripts/init-db.js --init`).
+3. Khởi động 4 dịch vụ của SV1 + SV3 (và nếu phát hiện có thư mục `integration-service/` cùng `reporting_db` sẵn sàng, tự khởi động luôn **Replication API của SV2** trên port `3003`):
    - Academic API (SV1): `http://localhost:3001`
    - Finance API (SV1): `http://localhost:3002`
    - Replication API (SV2, nếu có): `http://127.0.0.1:3003`
@@ -82,7 +81,7 @@ node SV3/comparison-ui/server.js
 node SV3/tests/run-all-tests.js
 ```
 
-Bộ kiểm thử sẽ thực thi tự động 11 ca kiểm thử (`T0`, `T1-A`, `T1-B`, `T2-A`, `T2-B`, `T2-C`, `T3`, `T4-LIVE`, `T4-FINANCE-STOPPED`, `T4-TIMEOUT`, `T4-ACADEMIC-DOWN`), khôi phục dữ liệu baseline sau khi kiểm thử xong, và xuất báo cáo kèm timestamp UTC ra 2 file:
+Bộ kiểm thử sẽ thực thi tự động 12 ca kiểm thử (`T0`, `T1-A`, `T1-B`, `T2-A`, `T2-B`, `T2-C`, `T3`, `T4-LIVE`, `T4-FINANCE-STOPPED`, `T4-TIMEOUT`, `T4-ACADEMIC-DOWN`, `T5-MISMATCH-GUARD`), khôi phục dữ liệu baseline sau khi kiểm thử xong, và xuất báo cáo kèm timestamp UTC ra 2 file:
 - `SV3/tests/reports/test-evidence.json`
 - `SV3/tests/reports/test-evidence.md`
 
