@@ -6,6 +6,9 @@ venv/
 .pytest_cache/
 .mypy_cache/
 
+# Node.js dependencies
+node_modules/
+
 # Local configuration and runtime data
 .env
 .env.*

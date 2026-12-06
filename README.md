@@ -9,9 +9,9 @@
 - Mô phỏng Federation ở mức dịch vụ bằng cách truy vấn hai nguồn qua API tại thời điểm yêu cầu.
 - So sánh kết quả khi thay đổi học phí và khi Finance tạm ngừng; ghi nhận thời gian, độ mới, lưu trữ bổ sung và khả năng truy vấn.
 
-## Công nghệ dự kiến
+## Công nghệ
 
-Python, Flask, SQLite, Postman và HTML/CSS/JavaScript. Nhóm có thể điều chỉnh khi thống nhất thiết kế. Dữ liệu sử dụng trong demo là dữ liệu giả lập.
+Node.js 24, Express, MySQL và Postman. Dữ liệu demo là dữ liệu giả lập.
 
 ## Phân công dự kiến
 
@@ -20,4 +20,4 @@ Python, Flask, SQLite, Postman và HTML/CSS/JavaScript. Nhóm có thể điều 
 - Thành viên 3: Federation mô phỏng và giao diện so sánh.
 - Cả nhóm: thống nhất hợp đồng API, tích hợp, kiểm thử, báo cáo và bảo vệ.
 
-Nhóm sẽ thống nhất cấu trúc thư mục, lệnh cài đặt, cách chạy và các endpoint khi bắt đầu triển khai. Thư mục này chưa chứa mã triển khai hay dữ liệu mẫu.
+Xem [cách chạy Academic và Finance](docs/LOCAL_SETUP_SV2.md), [hợp đồng API của SV1](docs/API_CONTRACT_SV1.md) và [cách chạy Replication của SV2](docs/REPLICATION_SV2.md).

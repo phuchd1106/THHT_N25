@@ -1,0 +1,761 @@
+{
+  "info": {
+    "_postman_id": "4791d728-a6f6-48ce-8f12-55c801a1b22c",
+    "name": "SV1 - Source Systems",
+    "description": "Kiểm thử Academic API và Finance API. Chọn environment SV1 Local; chạy tuần tự từ trên xuống dưới. E1 là tình huống demo thủ công, không nằm trong chuỗi assertion tự động.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Academic API (3001)",
+      "item": [
+        {
+          "name": "A1 - Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/health",
+              "host": ["{{academic_base_url}}"],
+              "path": ["health"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and Academic health data', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('UP');",
+                  "  pm.expect(body.data.database).to.eql('CONNECTED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A2 - List Students (Default)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success, default page and 10 students', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.items).to.have.lengthOf(10);",
+                  "  pm.expect(body.data.pagination.page).to.eql(1);",
+                  "  pm.expect(body.data.pagination.page_size).to.eql(10);",
+                  "  pm.expect(body.data.pagination.total_items).to.eql(20);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A3 - List Students (Page 2, Size 5)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students?page=2&page_size=5",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students"],
+              "query": [
+                {"key": "page", "value": "2"},
+                {"key": "page_size", "value": "5"}
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success, pagination and ordered student IDs', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.items).to.have.lengthOf(5);",
+                  "  pm.expect(body.data.items.map((item) => item.student_id)).to.eql(['SV230006', 'SV230007', 'SV230008', 'SV230009', 'SV230010']);",
+                  "  pm.expect(body.data.pagination.total_items).to.eql(20);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A4 - Get Student Detail SV230002",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students/{{student_id_demo}}",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students", "{{student_id_demo}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and student detail fields', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.student_id).to.eql('SV230002');",
+                  "  pm.expect(body.data.full_name).to.eql('Trần Thị Bình');",
+                  "  pm.expect(body.data.date_of_birth).to.eql('2005-03-22');",
+                  "  pm.expect(body.data.updated_at).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A5 - Get Student Detail SV230020 (No Fee in Finance)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students/{{student_id_no_fee}}",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students", "{{student_id_no_fee}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and graduated student', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.student_id).to.eql('SV230020');",
+                  "  pm.expect(body.data.academic_status).to.eql('GRADUATED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A6 - Invalid Student ID (sv230002)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students/sv230002",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students", "sv230002"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('INVALID_STUDENT_ID error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('INVALID_STUDENT_ID');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A7 - Student Not Found (SV999999)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students/{{student_id_not_found}}",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students", "{{student_id_not_found}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('STUDENT_NOT_FOUND error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('STUDENT_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A8 - Invalid Pagination (page=0)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students?page=0",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students"],
+              "query": [{"key": "page", "value": "0"}]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('INVALID_REQUEST error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('INVALID_REQUEST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A9 - Malformed JSON Body",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"broken\":",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('INVALID_REQUEST error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('INVALID_REQUEST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Finance API (3002)",
+      "item": [
+        {
+          "name": "F1 - Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/health",
+              "host": ["{{finance_base_url}}"],
+              "path": ["health"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and Finance health data', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('UP');",
+                  "  pm.expect(body.data.database).to.eql('CONNECTED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F2 - Get Tuition SV230002 (Default 2026-1)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/{{student_id_demo}}/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "{{student_id_demo}}", "tuition"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and exact tuition fields', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.student_id).to.eql('SV230002');",
+                  "  pm.expect(body.data.semester_code).to.eql('2026-1');",
+                  "  pm.expect(body.data.total_amount).to.eql(15000000);",
+                  "  pm.expect(body.data.remaining_amount).to.eql(7500000);",
+                  "  pm.expect(body.data.payment_status).to.eql('PARTIAL');",
+                  "  pm.expect(body.data.currency).to.eql('VND');",
+                  "  pm.expect(Object.keys(body.data)).to.have.lengthOf(8);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F3 - Get Tuition SV230001 (Semester 2025-2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/SV230001/tuition?semester=2025-2",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "SV230001", "tuition"],
+              "query": [{"key": "semester", "value": "2025-2"}]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and paid 2025-2 tuition', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.student_id).to.eql('SV230001');",
+                  "  pm.expect(body.data.semester_code).to.eql('2025-2');",
+                  "  pm.expect(body.data.total_amount).to.eql(13000000);",
+                  "  pm.expect(body.data.payment_status).to.eql('PAID');",
+                  "  pm.expect(body.data.currency).to.eql('VND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F4 - Tuition Not Found SV230020",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/{{student_id_no_fee}}/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "{{student_id_no_fee}}", "tuition"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('TUITION_NOT_FOUND error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('TUITION_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F5 - Invalid Student ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/sv230002/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "sv230002", "tuition"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('INVALID_STUDENT_ID error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('INVALID_STUDENT_ID');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F6 - List Tuitions (Page 1, Size 5)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/tuitions?page=1&page_size=5",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "tuitions"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "page_size", "value": "5"}
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and tuition pagination totals', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.items).to.have.lengthOf(5);",
+                  "  pm.expect(body.data.pagination.total_items).to.eql(19);",
+                  "  pm.expect(body.data.pagination.total_pages).to.eql(4);",
+                  "  pm.expect(body.data.items[0].currency).to.eql('VND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F7 - Invalid updated_since (Missing TZ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/tuitions?updated_since=2026-11-30T01:00:00.000",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "tuitions"],
+              "query": [{"key": "updated_since", "value": "2026-11-30T01:00:00.000"}]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('INVALID_REQUEST error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('INVALID_REQUEST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F8 - PATCH No-op SV230002 (Keep updated_at)",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\":15000000}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/{{student_id_demo}}/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "{{student_id_demo}}", "tuition"]
+            },
+            "description": "Chạy với dữ liệu mẫu chưa bị thay đổi (hoặc sau reset). Gửi lại total_amount hiện tại để chứng minh PATCH no-op giữ updated_at."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success, unchanged total and baseline updated_at', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.total_amount).to.eql(15000000);",
+                  "  pm.expect(body.data.updated_at).to.eql(pm.environment.get('baseline_utc'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F9 - PATCH Update SV230002 to 18000000 (IT-01)",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\":18000000}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/{{student_id_demo}}/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "{{student_id_demo}}", "tuition"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and updated tuition values', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.total_amount).to.eql(18000000);",
+                  "  pm.expect(body.data.remaining_amount).to.eql(10500000);",
+                  "  pm.expect(body.data.payment_status).to.eql('PARTIAL');",
+                  "  pm.expect(Date.parse(body.data.updated_at)).to.be.above(Date.parse(pm.environment.get('baseline_utc')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F10 - Incremental Sync (updated_since)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/tuitions?updated_since={{baseline_utc}}",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "tuitions"],
+              "query": [{"key": "updated_since", "value": "{{baseline_utc}}"}]
+            },
+            "description": "Lọc theo điều kiện updated_at > baseline_utc; sau F9 phải trả đúng SV230002."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and exactly one updated tuition', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.items).to.have.lengthOf(1);",
+                  "  pm.expect(body.data.items[0].student_id).to.eql('SV230002');",
+                  "  pm.expect(body.data.items[0].total_amount).to.eql(18000000);",
+                  "  pm.expect(body.data.items[0].currency).to.eql('VND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F11 - PATCH Invalid (paid_amount > total_amount)",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\":15000000,\"paid_amount\":16000000}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/{{student_id_demo}}/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "{{student_id_demo}}", "tuition"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('INVALID_REQUEST error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('INVALID_REQUEST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F12 - PATCH Invalid (Forbidden field remaining_amount)",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"remaining_amount\":1}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/{{student_id_demo}}/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "{{student_id_demo}}", "tuition"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('INVALID_REQUEST error envelope', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.error.code).to.eql('INVALID_REQUEST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F13 - PATCH Restore SV230002 back to 15000000",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\":15000000}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{finance_base_url}}/api/finance/students/{{student_id_demo}}/tuition",
+              "host": ["{{finance_base_url}}"],
+              "path": ["api", "finance", "students", "{{student_id_demo}}", "tuition"]
+            },
+            "description": "Khôi phục total_amount về 15.000.000 sau demo IT-01; lần chạy tiếp theo nên dùng dữ liệu baseline hoặc chạy database/03_reset_demo.sql."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success and restored total amount', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.total_amount).to.eql(15000000);",
+                  "  pm.expect(body.data.remaining_amount).to.eql(7500000);",
+                  "  pm.expect(body.data.payment_status).to.eql('PARTIAL');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Error Scenario (Manual Demo - 503)",
+      "item": [
+        {
+          "name": "E1 - Finance Health Check (Expect 503 when DB revoked)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{finance_base_url}}/health",
+              "host": ["{{finance_base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Chạy tay sau khi thu hồi quyền SELECT/UPDATE của finance_user trên finance_db.tuition_fees. Khi DB vẫn hoạt động bình thường endpoint trả 200; khi bị thu hồi quyền endpoint trả 503 với error.code = DATABASE_UNAVAILABLE. Không assert cứng status ở đây."
+          }
+        },
+        {
+          "name": "E2 - Academic Detail SV230002 (Still 200 when Finance down)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academic_base_url}}/api/academic/students/{{student_id_demo}}",
+              "host": ["{{academic_base_url}}"],
+              "path": ["api", "academic", "students", "{{student_id_demo}}"]
+            },
+            "description": "Sau khi Finance bị ngắt quyền, gọi Academic độc lập; API này chỉ đọc academic_db nên vẫn trả 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('HTTP 200 while Finance is unavailable', () => pm.response.to.have.status(200));",
+                  "pm.test('Academic success and requested student', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.student_id).to.eql('SV230002');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
