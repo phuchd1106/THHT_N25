@@ -117,28 +117,30 @@ Hệ thống nhóm triển khai trong bài tập lớn là **mô hình minh họ
 
 ### 5.1 Tóm tắt số liệu đo thực tế (SV1 + SV2 + SV3)
 
-Số liệu thực nghiệm thu thập đồng bộ tại local từ hai bộ kiểm thử `SV3/tests/reports/test-evidence.json` (`2026-12-04T11:43:11.855Z`, **11/11 PASS**) và `SV3/tests/reports/comparison-evidence.json` (`2026-12-04T11:43:14.108Z`, **8/8 PASS**):
+Số liệu lấy từ bộ minh chứng chính thức của nhóm `evidences/IT01.json … IT05.json` (chạy ngày `2026-12-06`, sinh viên `SV230002`, kỳ `2026-1`, khớp mục 3.3.5 của báo cáo PDF). Bộ kiểm thử tự động riêng của SV3 (`SV3/tests/reports/`, chạy `2026-12-04`, 11/11 và 8/8 PASS) dùng để kiểm chứng logic, không dùng làm số liệu so sánh chính.
 
-- **Trạng thái bình thường (`SV230002`, kỳ `2026-1`):**
-  - **SV2 (Replication):** Đọc từ `reporting_db` (kết hợp gọi Academic API) phản hồi trong `6.51 ms`, trả `15.000.000 VND`, `last_sync_at: 2026-12-04T11:43:13.573Z`. Full sync ban đầu `19` bản ghi mất `5.79 ms`.
-  - **SV3 (Federation):** Gọi song song Academic (`3001`) + Finance (`3002`) phản hồi trong `6–17.35 ms`, `last_synced_at: null`, `is_partial: false`.
-- **Kiểm chứng độ mới sau cập nhật học phí (IT-01: `PATCH SV230002` từ `15.000.000` lên `18.000.000 VND` lúc `2026-12-04T11:43:13.646Z`):**
-  - **SV2 trước khi chạy lại đồng bộ:** Truy vấn lúc `11:43:13.652Z` (`3.74 ms`) vẫn trả **dữ liệu bản sao cũ `15.000.000 VND`** (`updated_at: 2026-11-30T01:00:00.000Z`).
-  - **SV3 ngay sau PATCH:** Truy vấn lúc `11:43:13.653Z` (`2–3.3 ms`) phản ánh **ngay lập tức `18.000.000 VND`** (`remaining_amount: 10.500.000 VND`, `source_updated_at: 2026-12-04T11:43:13.646Z` khớp tuyệt đối mốc nguồn).
-  - **SV2 sau khi chạy Incremental Sync:** Lệnh đồng bộ tăng dần mất `5.36 ms` (`updated = 1`, `unchanged = 18`), bản sao cập nhật lên `18.000.000 VND` với độ trễ từ lúc sửa tới lúc ghi bản sao đo được là `update_to_replication_ms = 17 ms` (chưa tính thời gian chờ kích hoạt sync).
-- **Dung lượng lưu trữ bản sao (đo qua `GET /api/replication/metrics?semester=2026-1`):**
-  - **SV2:** `replica_records = 19` bản ghi; bảng `tuition_replica` chiếm `estimated_data_bytes = 16.384 bytes` (`16.0 KB`, `estimated_index_bytes = 0 bytes`).
-  - **SV3:** `0 bytes` lưu trữ bản sao và `0` cache.
-- **Gián đoạn Finance (`503 DATABASE_UNAVAILABLE` khi thu hồi quyền `finance_user`, và `ECONNREFUSED` / `TIMEOUT`):**
-  - **SV2 (Replication):** Truy vấn đọc vẫn trả **HTTP `200`** đầy đủ `15.000.000 VND` trong `4.11 ms` (`tuition_source: "reporting_db"`); riêng thao tác đồng bộ mới báo lỗi **HTTP `503 SOURCE_UNAVAILABLE`**.
-  - **SV3 (Federation):** Trả **HTTP `200`** với `is_partial: true` trong `2–3 ms`, giữ nguyên hồ sơ `Trần Thị Bình` từ Academic, `tuition: null` kèm thông báo *"Không thể lấy thông tin học phí do Finance API không khả dụng."* Với kịch bản treo vượt ngưỡng (`700 ms` cấu hình test; mặc định `2500 ms`), Federation tự ngắt sau `716 ms` và trả `source_status.finance: "TIMEOUT"`.
+- **Trạng thái bình thường (IT-01):**
+  - **SV2 (Replication):** đọc `reporting_db` + Academic phản hồi `4.31 ms`, trả `15.000.000 VND`, `last_sync_at: 2026-12-06T12:49:21.325Z`. Full sync ban đầu nhận `19` bản ghi.
+  - **SV3 (Federation):** gọi song song Academic + Finance phản hồi `4.72 ms` (tự đo `response_time_ms = 2`; Academic `2 ms`, Finance `1 ms`), `last_synced_at: null`, `is_partial: false`.
+- **Độ mới sau cập nhật học phí (IT-02: `PATCH SV230002` từ `15.000.000` lên `18.000.000 VND` lúc `2026-12-06T12:49:29.922Z`):**
+  - **SV2 trước khi sync:** vẫn trả **bản sao cũ `15.000.000 VND`** (`3.64 ms`).
+  - **SV3 ngay sau PATCH:** trả **`18.000.000 VND`** (`3.49 ms`), `remaining_amount: 10.500.000 VND`, `source_updated_at: 2026-12-06T12:49:29.922Z` trùng mốc Finance. Giao diện đánh dấu chênh lệch `+3.000.000 VND`.
+  - **SV2 sau Incremental Sync (IT-03):** `duration_ms = 8.82 ms`, `received = 19`, `updated = 1`, `unchanged = 18`; bản sao lên `18.000.000 VND`, `last_sync_at: 12:49:31.585Z`. Độ trễ từ lúc sửa đến lúc ghi bản sao khoảng `1.663 ms` (≈ 1,7 giây), **đã gồm thời gian chờ bấm sync** nên không phải tốc độ đồng bộ thuần.
+- **Dung lượng bản sao (`GET /api/replication/metrics?semester=2026-1`):** SV2 có `replica_records = 19`, `estimated_data_bytes = 16.384` (16 KB, toàn bảng `tuition_replica` mọi kỳ), `estimated_index_bytes = 0`. SV3: `0 bytes`, không cache.
+- **Finance gián đoạn (IT-04, dừng Finance lúc `12:49:33.256Z`, Finance trả `ECONNREFUSED`):**
+  - **SV2:** truy vấn vẫn **HTTP `200`**, trả `18.000.000 VND` từ `reporting_db` (`7.11 ms`); chỉ thao tác sync mới báo `SOURCE_UNAVAILABLE`.
+  - **SV3:** **HTTP `200`**, `is_partial: true` (`16.15 ms`), `source_status = {academic: UP, finance: DOWN}`, giữ hồ sơ `Trần Thị Bình`, `tuition: null` kèm *"Không thể lấy thông tin học phí do Finance API không khả dụng."*
+  - Kịch bản treo (bộ test SV3, ngưỡng `700 ms`; mặc định `2500 ms`): Federation tự ngắt sau `716 ms`, `source_status.finance: "TIMEOUT"`.
+- **Phục hồi (IT-05):** Finance healthy lúc `12:49:36.761Z`; truy vấn tiếp theo Federation trả lại `18.000.000 VND`, `is_partial: false` (`3.49 ms`).
+
+> Lưu ý: số ms đo trên cùng một máy qua localhost, chỉ phản ánh một lần truy vấn, không đại diện cho mạng phân tán thật.
 
 ### 5.2 Bảng so sánh Data Replication (SV2) vs Data Federation (SV3) theo 5 tiêu chí
 
 | Tiêu chí so sánh | Data Replication (SV2 — `integration-service`) | Data Federation mô phỏng (SV3 — `federation-service`) |
 |---|---|---|
-| **1. Độ mới dữ liệu** | Phụ thuộc lần đồng bộ gần nhất (`last_sync_at`). Trong bài test IT-01, sau khi Finance sửa học phí `SV230002` lên `18.000.000 VND`, truy vấn trước khi sync vẫn trả **giá trị cũ `15.000.000 VND`**. | **Mới tức thời theo nguồn gốc (Real-time).** Truy vấn ngay sau `PATCH` trả lập tức **`18.000.000 VND`**, `source_updated_at` khớp chính xác `2026-12-04T11:43:13.646Z`. |
-| **2. Độ trễ cập nhật** | Có độ trễ bằng khoảng thời gian chờ kích hoạt đồng bộ + thời gian chạy sync (đo thực tế Incremental Sync mất `5.36 ms`, `update_to_replication_ms = 17 ms` khi kích hoạt ngay; trong thực tế sẽ bằng chu kỳ cron/thủ công). | **Bằng 0 (Zero update lag).** Không qua lịch hay hàng đợi đồng bộ (`last_synced_at: null`); mọi cập nhật ở Finance thấy ngay ở lần đọc tiếp theo. |
+| **1. Độ mới dữ liệu** | Phụ thuộc lần đồng bộ gần nhất (`last_sync_at`). Trong bài test IT-01, sau khi Finance sửa học phí `SV230002` lên `18.000.000 VND`, truy vấn trước khi sync vẫn trả **giá trị cũ `15.000.000 VND`**. | **Mới tức thời theo nguồn gốc (Real-time).** Truy vấn ngay sau `PATCH` trả lập tức **`18.000.000 VND`**, `source_updated_at` khớp chính xác `2026-12-06T12:49:29.922Z`. |
+| **2. Độ trễ cập nhật** | Có độ trễ bằng khoảng thời gian chờ kích hoạt đồng bộ + thời gian chạy sync (đo thực tế Incremental Sync mất `8.82 ms`; từ lúc sửa đến lúc ghi bản sao ≈ `1.663 ms`, đã gồm thời gian chờ bấm sync; trong thực tế sẽ bằng chu kỳ cron/thủ công). | **Bằng 0 (Zero update lag).** Không qua lịch hay hàng đợi đồng bộ (`last_synced_at: null`); mọi cập nhật ở Finance thấy ngay ở lần đọc tiếp theo. |
 | **3. Lưu trữ bản sao** | Phải duy trì CSDL báo cáo riêng (`reporting_db` gồm `tuition_replica`, `replication_state`, `sync_log`). Đo thực tế kỳ `2026-1`: **`19` bản ghi**, dung lượng bảng `tuition_replica` ước tính **`16.384 bytes` (`16.0 KB`)**. | **Không lưu trữ bản sao (`0 bytes`).** Không tạo CSDL riêng, không cache (`Cache-Control: no-store`); chỉ ghép dữ liệu tạm trên RAM lúc xử lý request. |
-| **4. Phụ thuộc hệ thống nguồn** | **Tách rời khỏi Finance tại thời điểm đọc:** Chỉ gọi Finance khi chạy `POST /api/replication/sync`; khi tra cứu chỉ đọc `reporting_db` + Academic API (`3.71–6.51 ms`). | **Phụ thuộc trực tiếp cả 2 nguồn tại thời điểm đọc:** Mỗi request đều gọi đồng thời Academic API và Finance API (`2–17.35 ms` mạng local, tối đa `SOURCE_TIMEOUT_MS = 2500 ms` khi nguồn treo). |
-| **5. Độ sẵn sàng của truy vấn** | **Độ sẵn sàng cao khi Finance sự cố:** Khi Finance DB trả `503`, truy vấn báo cáo vẫn trả **HTTP `200` đủ cả học phí (`15.000.000 VND`)** trong `4.11 ms` (chỉ tiến trình sync mới thất bại `503`). Nếu Academic sập thì vẫn lỗi `503`/`504`. | **Sẵn sàng một phần khi Finance sự cố (`is_partial: true`):** Khi Finance `503` / `ECONNREFUSED` / `TIMEOUT`, vẫn trả hồ sơ sinh viên từ Academic nhưng **`tuition: null`** kèm cảnh báo rõ (không giả định `0` hay dùng dữ liệu cũ). Nếu Academic sập -> lỗi `503`/`504`. |
+| **4. Phụ thuộc hệ thống nguồn** | **Tách rời khỏi Finance tại thời điểm đọc:** Chỉ gọi Finance khi chạy `POST /api/replication/sync`; khi tra cứu chỉ đọc `reporting_db` + Academic API (`3.6–7.1 ms`). | **Phụ thuộc trực tiếp cả 2 nguồn tại thời điểm đọc:** Mỗi request đều gọi đồng thời Academic API và Finance API (`3.3–16.2 ms` mạng local, tối đa `SOURCE_TIMEOUT_MS = 2500 ms` khi nguồn treo). |
+| **5. Độ sẵn sàng của truy vấn** | **Độ sẵn sàng cao khi Finance sự cố:** Khi Finance DB trả `503`, truy vấn báo cáo vẫn trả **HTTP `200` đủ cả học phí (`18.000.000 VND`)** trong `7.11 ms` (chỉ tiến trình sync mới thất bại `503`). Nếu Academic sập thì vẫn lỗi `503`/`504`. | **Sẵn sàng một phần khi Finance sự cố (`is_partial: true`):** Khi Finance `503` / `ECONNREFUSED` / `TIMEOUT`, vẫn trả hồ sơ sinh viên từ Academic nhưng **`tuition: null`** kèm cảnh báo rõ (không giả định `0` hay dùng dữ liệu cũ). Nếu Academic sập -> lỗi `503`/`504`. |
