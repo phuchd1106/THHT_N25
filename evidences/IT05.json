@@ -1,0 +1,108 @@
+{
+  "scenario": "Finance API khởi động lại",
+  "finance_start_at_utc": "2026-12-06T12:49:36.417Z",
+  "finance_healthy_at_utc": "2026-12-06T12:49:36.761Z",
+  "fin": {
+    "sent_at_utc": "2026-12-06T12:49:38.291Z",
+    "status": 200,
+    "elapsed_ms": 3.16,
+    "body": {
+      "success": true,
+      "data": {
+        "student_id": "SV230002",
+        "semester_code": "2026-1",
+        "total_amount": 18000000,
+        "paid_amount": 7500000,
+        "remaining_amount": 10500000,
+        "payment_status": "PARTIAL",
+        "currency": "VND",
+        "updated_at": "2026-12-06T12:49:29.922Z"
+      }
+    }
+  },
+  "fed": {
+    "sent_at_utc": "2026-12-06T12:49:38.294Z",
+    "status": 200,
+    "elapsed_ms": 3.49,
+    "body": {
+      "strategy": "FEDERATION",
+      "student_id": "SV230002",
+      "semester_code": "2026-1",
+      "student": {
+        "student_id": "SV230002",
+        "full_name": "Trần Thị Bình",
+        "date_of_birth": "2005-03-22",
+        "gender": "F",
+        "email": "sv230002@demo.edu.vn",
+        "faculty_id": 1,
+        "faculty_code": "HTTT",
+        "faculty_name": "Khoa Hệ thống thông tin",
+        "class_name": "HTTT-K68A",
+        "enrollment_year": 2023,
+        "academic_status": "STUDYING",
+        "updated_at": "2026-11-30T01:00:00.000Z"
+      },
+      "tuition": {
+        "student_id": "SV230002",
+        "semester_code": "2026-1",
+        "total_amount": 18000000,
+        "paid_amount": 7500000,
+        "remaining_amount": 10500000,
+        "payment_status": "PARTIAL",
+        "currency": "VND",
+        "updated_at": "2026-12-06T12:49:29.922Z",
+        "source_updated_at": "2026-12-06T12:49:29.922Z"
+      },
+      "fee_source": "Finance API (Truy vấn trực tiếp)",
+      "queried_at": "2026-12-06T12:49:38.294Z",
+      "last_synced_at": null,
+      "response_time_ms": 2,
+      "source_status": {
+        "academic": "UP",
+        "finance": "UP"
+      },
+      "source_latency_ms": {
+        "academic": 2,
+        "finance": 2
+      },
+      "is_partial": false,
+      "warnings": [],
+      "errors": []
+    }
+  },
+  "rep": {
+    "sent_at_utc": "2026-12-06T12:49:38.298Z",
+    "status": 200,
+    "elapsed_ms": 3.86,
+    "body": {
+      "success": true,
+      "data": {
+        "method": "replication",
+        "student": {
+          "student_id": "SV230002",
+          "full_name": "Trần Thị Bình",
+          "class_name": "HTTT-K68A",
+          "academic_status": "STUDYING",
+          "faculty_name": "Khoa Hệ thống thông tin"
+        },
+        "semester_code": "2026-1",
+        "tuition_source": "reporting_db",
+        "tuition_status": "available",
+        "tuition": {
+          "student_id": "SV230002",
+          "semester_code": "2026-1",
+          "total_amount": 18000000,
+          "paid_amount": 7500000,
+          "remaining_amount": 10500000,
+          "payment_status": "PARTIAL",
+          "currency": "VND",
+          "updated_at": "2026-12-06T12:49:29.922Z",
+          "replicated_at": "2026-12-06T12:49:31.584Z",
+          "update_to_replication_ms": 1662
+        },
+        "queried_at": "2026-12-06T12:49:38.300Z",
+        "last_sync_at": "2026-12-06T12:49:31.585Z"
+      }
+    }
+  }
+}

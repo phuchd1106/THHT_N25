@@ -128,9 +128,9 @@ Số liệu lấy từ bộ minh chứng chính thức của nhóm `evidences/IT
   - **SV2 sau Incremental Sync (IT-03):** `duration_ms = 8.82 ms`, `received = 19`, `updated = 1`, `unchanged = 18`; bản sao lên `18.000.000 VND`, `last_sync_at: 12:49:31.585Z`. Độ trễ từ lúc sửa đến lúc ghi bản sao khoảng `1.663 ms` (≈ 1,7 giây), **đã gồm thời gian chờ bấm sync** nên không phải tốc độ đồng bộ thuần.
 - **Dung lượng bản sao (`GET /api/replication/metrics?semester=2026-1`):** SV2 có `replica_records = 19`, `estimated_data_bytes = 16.384` (16 KB, toàn bảng `tuition_replica` mọi kỳ), `estimated_index_bytes = 0`. SV3: `0 bytes`, không cache.
 - **Finance gián đoạn (IT-04, dừng Finance lúc `12:49:33.256Z`, Finance trả `ECONNREFUSED`):**
-  - **SV2:** truy vấn vẫn **HTTP `200`**, trả `18.000.000 VND` từ `reporting_db` (`7.11 ms`); chỉ thao tác sync mới báo `SOURCE_UNAVAILABLE`.
+  - **SV2:** truy vấn vẫn **HTTP `200`**, trả `18.000.000 VND` từ `reporting_db` (`7.11 ms`); thao tác sync khi Finance dừng báo `SOURCE_UNAVAILABLE` (ghi nhận trong `SV3/tests/reports/comparison-evidence.md`; lượt 06/12 không thử bước này).
   - **SV3:** **HTTP `200`**, `is_partial: true` (`16.15 ms`), `source_status = {academic: UP, finance: DOWN}`, giữ hồ sơ `Trần Thị Bình`, `tuition: null` kèm *"Không thể lấy thông tin học phí do Finance API không khả dụng."*
-  - Kịch bản treo (bộ test SV3, ngưỡng `700 ms`; mặc định `2500 ms`): Federation tự ngắt sau `716 ms`, `source_status.finance: "TIMEOUT"`.
+  - Kịch bản treo (bộ test SV3, ngưỡng `700 ms`; mặc định `2500 ms`): Federation tự ngắt sau `707 ms` (`SV3/tests/reports/test-evidence.md`, ca T4-TIMEOUT), `source_status.finance: "TIMEOUT"`.
 - **Phục hồi (IT-05):** Finance healthy lúc `12:49:36.761Z`; truy vấn tiếp theo Federation trả lại `18.000.000 VND`, `is_partial: false` (`3.49 ms`).
 
 > Lưu ý: số ms đo trên cùng một máy qua localhost, chỉ phản ánh một lần truy vấn, không đại diện cho mạng phân tán thật.

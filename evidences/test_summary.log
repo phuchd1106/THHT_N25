@@ -1,0 +1,22 @@
+[2026-12-06T12:49:21.266Z] Reset finance_db về baseline
+[2026-12-06T12:49:21.336Z] SV2 Full Sync: HTTP 200, {"semester_code":"2026-1","mode":"full","started_at":"2026-12-06T12:49:21.289Z","pages":1,"received":19,"inserted":0,"updated":0,"unchanged":19,"deleted":0,"updated_since":null,"finished_at":"2026-12-06T12:49:21.325Z","duration_ms":36.14,"checkpoint_at":"2026-11-30T01:00:00.000Z","status":"success"}
+[2026-12-06T12:49:29.882Z] Đã chụp IT01_comparison.png
+[2026-12-06T12:49:29.882Z] IT-01 fed=15000000 rep=15000000
+[2026-12-06T12:49:31.557Z] Đã chụp IT02_before_sync.png
+[2026-12-06T12:49:31.557Z] IT-02 PATCH updated_at=2026-12-06T12:49:29.922Z fed=18000000 rep=15000000
+[2026-12-06T12:49:33.200Z] Đã chụp IT03_after_sync.png
+[2026-12-06T12:49:33.201Z] IT-03 sync={"semester_code":"2026-1","mode":"incremental","started_at":"2026-12-06T12:49:31.577Z","pages":1,"received":19,"inserted":0,"updated":1,"unchanged":18,"deleted":0,"updated_since":"2026-11-30T00:59:00.000Z","finished_at":"2026-12-06T12:49:31.585Z","duration_ms":8.82,"checkpoint_at":"2026-12-06T12:49:29.922Z","status":"success"} fed=18000000 rep=18000000
+[2026-12-06T12:49:33.256Z] Finance PID=54912
+[2026-12-06T12:49:36.416Z] Đã chụp IT04_finance_down.png
+[2026-12-06T12:49:36.417Z] IT-04 fed http=200 partial=true tuition=null rep=18000000
+[2026-12-06T12:49:38.392Z] Đã chụp IT05_recovered.png
+[2026-12-06T12:49:38.392Z] IT-05 fed=18000000 partial=false rep=18000000
+[2026-12-06T12:49:38.710Z] Đã reset finance_db về baseline sau kiểm thử
+
+# Phiên bản mã khi chạy thử
+SV1+SV3 : thht_n25 @ 9ab2227 (feature/sv3)
+SV2     : cuoi_ky_thht/SV2 @ c92f6e7 (feature/sv2) chạy qua SV3/scripts/start-all.js (NODE_PATH dùng node_modules của academic-service)
+Môi trường: Windows 11, Node v20.20.2, MariaDB (XAMPP) 127.0.0.1:3306, trình duyệt Chrome headless 1440x900 (playwright-core)
+Ghi chú: IT-04 dừng Finance bằng taskkill tiến trình cổng 3002 (PID 54912); IT-05 khởi động lại bằng node finance-service/src/server.js.
+Ghi chú: "update_to_replication_ms" ở IT-01/IT-02 (405313667 ms) là replicated_at cũ (2026-12-04T17:35:13.667Z) của lần chạy trước, không phải độ trễ hợp lệ; độ trễ hợp lệ của lần đồng bộ này là 1662 ms (IT-03).
+Chưa thực hiện: thử POST /sync của SV2 khi Finance dừng (IT-04) và sau khi Finance khôi phục (IT-05).
